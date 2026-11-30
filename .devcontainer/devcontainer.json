@@ -1,0 +1,48 @@
+{
+  "name": "HDL and ESP32-S3 firmware",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      "SERIAL_PORT_GID": "986"
+    }
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/badge-firmware-2026,type=bind",
+  "workspaceFolder": "/workspaces/badge-firmware-2026",
+  "remoteUser": "ubuntu",
+  "updateRemoteUserUID": true,
+  "runArgs": [
+    "--device-cgroup-rule=c 166:* rmw",
+    "--device-cgroup-rule=c 188:* rmw"
+  ],
+  "mounts": [
+    "source=badge-firmware-2026-fpga-tools,target=/opt/fpga,type=volume",
+    "source=/dev,target=/dev,type=bind"
+  ],
+  "postCreateCommand": "sudo chown -R $(id -u):$(id -g) /opt/fpga && bash .devcontainer/setup-fpga.sh",
+  "containerEnv": {
+    "IDF_TARGET": "esp32s3"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "mshr-h.VerilogHDL",
+        "espressif.esp-idf-extension",
+        "ms-vscode.cpptools"
+      ],
+      "settings": {
+        "verilog.ctags.enabled": true,
+        "verilog.ctags.path": "ctags",
+        "verilog.linting.linter": "verilator",
+        "verilog.linting.verilator.arguments": ".devcontainer/verilator.vlt RTL/spi_pkg.sv",
+        "idf.currentSetup": "/opt/esp/idf",
+        "idf.customExtraVars": {
+          "IDF_PATH": "/opt/esp/idf",
+          "IDF_TOOLS_PATH": "/opt/esp"
+        },
+        "files.watcherExclude": {
+          "**/build/**": true
+        }
+      }
+    }
+  }
+}
